@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level Devil - מיני פארקור</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <button id="fullscreenToggle" class="fullscreen-toggle" type="button" aria-label="הפעל מסך מלא" aria-pressed="false" title="הפעל מסך מלא">⛶ מסך מלא</button>
+
+    <div id="homeScreen" class="home-screen">
+        <section class="home-panel" aria-labelledby="homeTitle">
+            <p class="home-kicker">מיני פארקור</p>
+            <h1 id="homeTitle">Level Devil</h1>
+            <p class="home-subtitle">הדלת קרובה. המלכודות קרובות יותר.</p>
+            <div class="skin-preview-wrap">
+                <img id="skinPreview" class="skin-preview" alt="תצוגה מקדימה של הדמות">
+                <span id="skinName" class="skin-name"></span>
+            </div>
+            <div class="home-actions">
+                <button id="startGame" class="home-button home-button-primary">התחל משחק</button>
+                    <button id="tagSettingsToggle" class="home-button home-button-tag" type="button" aria-expanded="false">מצב תופסת - משחק מקומי</button>
+                    <div id="tagSettings" class="tag-settings" hidden>
+                        <label class="tag-setting" for="tagPlayerCount">
+                            <span>מספר שחקנים</span>
+                            <select id="tagPlayerCount" class="admin-input">
+                                <option value="2">2 שחקנים</option>
+                                <option value="3">3 שחקנים</option>
+                                <option value="4">4 שחקנים</option>
+                            </select>
+                        </label>
+                        <label class="tag-setting" for="tagMap">
+                            <span>מפה</span>
+                            <select id="tagMap" class="admin-input">
+                                <option value="yard">החצר</option>
+                                <option value="rooftops">הגגות</option>
+                                <option value="ruins">החורבות</option>
+                            </select>
+                        </label>
+                        <label class="tag-setting" for="tagDuration">
+                            <span>משך המשחק</span>
+                            <select id="tagDuration" class="admin-input">
+                                <option value="60">60 שניות</option>
+                                <option value="120" selected>120 שניות</option>
+                                <option value="180">180 שניות</option>
+                            </select>
+                        </label>
+                        <label class="tag-buffs-setting" for="tagBuffs">
+                            <input id="tagBuffs" type="checkbox" checked>
+                            <span>הפעל מקפצות בקצוות</span>
+                        </label>
+                        <button id="startTagMode" class="home-button home-button-tag" type="button">התחל תופסת</button>
+                    </div>
+                <button id="toggleSound" class="home-button" type="button" aria-pressed="false">צלילים: פועלים</button>
+                <button id="switchSkin" class="home-button" type="button">החלף מראה</button>
+                <button id="openAdmin" class="home-button home-button-admin" type="button" aria-expanded="false">כניסת מנהל</button>
+                <div id="adminPanel" class="admin-panel" hidden>
+                    <div id="adminLoginRow" class="admin-login-row">
+                        <label class="admin-label" for="adminPin">קוד מנהל: SKIP11</label>
+                        <input id="adminPin" class="admin-input" type="text" inputmode="text" autocomplete="off" aria-label="קוד מנהל">
+                        <button id="unlockAdmin" class="home-button" type="button">אישור</button>
+                    </div>
+                    <p id="adminMessage" class="admin-message" aria-live="polite"></p>
+                    <div id="adminStageControls" class="admin-stage-controls" hidden>
+                        <label class="admin-label" for="adminLevelSelect">בחירת שלב</label>
+                        <select id="adminLevelSelect" class="admin-input"></select>
+                        <button id="startSelectedStage" class="home-button home-button-admin" type="button">התחל מהשלב הנבחר</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="ui">
+        <span id="levelDisplay">שלב: 1 / 8</span>
+        <span id="deathDisplay">פסילות: 0</span>
+        <span id="modeDisplay" hidden></span>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+    <div id="controlsText" class="controls-text">שליטה: A (שמאלה) | D (ימינה) | W (קפיצה) | J (נשק) | R (איפוס) | 1 (כפתורי מסך)</div>
+
+    <!-- כפתורי שליטה למסך מגע / לחיצה -->
+    <div class="touch-controls">
+        <div class="dir-buttons">
+            <button id="btnRight" class="btn">ימינה (D)</button>
+            <button id="btnLeft" class="btn">שמאלה (A)</button>
+        </div>
+        <button id="btnReset" class="btn btn-reset">איפוס (R)</button>
+        <button id="btnJump" class="btn btn-jump">קפיצה (W)</button>
+        <button id="btnAttack" class="btn btn-attack">נשק (J)</button>
+        <button id="btnMenu" class="btn btn-menu">תפריט</button>
+        <div class="player-two-controls" aria-label="כפתורי שחקן 2 למצב תופסת">
+            <button id="btnP2Left" class="btn btn-player-two" type="button" aria-label="שחקן 2 שמאלה">ש2 ←</button>
+            <button id="btnP2Right" class="btn btn-player-two" type="button" aria-label="שחקן 2 ימינה">ש2 →</button>
+            <button id="btnP2Jump" class="btn btn-player-two" type="button" aria-label="שחקן 2 קפיצה">ש2 קפיצה</button>
+        </div>
+            <div id="playerThreeControls" class="player-two-controls" aria-label="כפתורי שחקן 3 למצב תופסת" hidden>
+                <button id="btnP3Left" class="btn btn-player-two" type="button" aria-label="שחקן 3 שמאלה">ש3 ←</button>
+                <button id="btnP3Right" class="btn btn-player-two" type="button" aria-label="שחקן 3 ימינה">ש3 →</button>
+                <button id="btnP3Jump" class="btn btn-player-two" type="button" aria-label="שחקן 3 קפיצה">ש3 קפיצה</button>
+            </div>
+            <div id="playerFourControls" class="player-two-controls" aria-label="כפתורי שחקן 4 למצב תופסת" hidden>
+                <button id="btnP4Left" class="btn btn-player-two" type="button" aria-label="שחקן 4 שמאלה">ש4 ←</button>
+                <button id="btnP4Right" class="btn btn-player-two" type="button" aria-label="שחקן 4 ימינה">ש4 →</button>
+                <button id="btnP4Jump" class="btn btn-player-two" type="button" aria-label="שחקן 4 קפיצה">ש4 קפיצה</button>
+            </div>
+    </div>
+
+    <div id="endScreen" class="end-screen" hidden>
+        <section class="end-panel" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+            <p id="endKicker" class="end-kicker">כל השלבים הושלמו</p>
+            <h1 id="endTitle">ניצחת!</h1>
+            <p id="endMessage" class="end-message">הדרך הייתה מלאה במלכודות. הצלחת לצאת ממנה.</p>
+            <div class="end-stat">
+                <span id="endStatLabel">פסילות</span>
+                <strong id="finalDeaths">0</strong>
+            </div>
+            <button id="playAgain" class="play-again">לשחק שוב</button>
+            <button id="endMenu" class="end-menu" type="button">חזרה לתפריט</button>
+        </section>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
